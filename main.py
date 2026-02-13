@@ -7,6 +7,7 @@ from src.backend.PluginManager.ActionInputSupport import ActionInputSupport
 # Import actions
 from .actions.NetworkUpload.NetworkUpload import NetworkUpload
 from .actions.NetworkDownload.NetworkDownload import NetworkDownload
+from .actions.NetworkCombined.NetworkCombined import NetworkCombined
 from .actions.NetworkConnectionStatus.NetworkConnectionStatus import NetworkConnectionStatus
 from .NetworkUploadGraph import NetworkUploadGraph
 from .NetworkDownloadGraph import NetworkDownloadGraph
@@ -50,6 +51,20 @@ class NetworkPlugin(PluginBase):
             }
         )
         self.add_action_holder(self.download_holder)
+
+        # Combined upload/download rate action
+        self.combined_holder = ActionHolder(
+            plugin_base=self,
+            action_base=NetworkCombined,
+            action_id_suffix="NetworkCombined",
+            action_name="Network Combined",
+            action_support={
+                Input.Key: ActionInputSupport.SUPPORTED,
+                Input.Dial: ActionInputSupport.SUPPORTED,
+                Input.Touchscreen: ActionInputSupport.UNSUPPORTED
+            }
+        )
+        self.add_action_holder(self.combined_holder)
 
         # Connection status action
         self.connection_status_holder = ActionHolder(

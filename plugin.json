@@ -17,6 +17,11 @@
             "description": "Display current download rate (avg over 5s)"
         },
         {
+            "id": "dev_streamdeck_Network::NetworkCombined",
+            "name": "Network Combined",
+            "description": "Display both upload and download rates as text"
+        },
+        {
             "id": "dev_streamdeck_Network::ConnectionStatus",
             "name": "Connection Status",
             "description": "Display network connection status"
