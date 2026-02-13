@@ -87,6 +87,10 @@ class GraphBase(ActionBase):
         self.dynamic_scaling_row = Adw.SwitchRow(title="Dynamic Y-axis Scaling:")
 
         self.toggle_dynamic_scaling_on_press_row = Adw.SwitchRow(title="Toggle Dynamic Y-axis Scaling on Press:")
+        
+        self.max_rate_row = Adw.SpinRow.new_with_range(0, 10000, 10)
+        self.max_rate_row.set_title("Max Rate (Mbps):")
+        self.max_rate_row.set_subtitle("Maximum Y-axis value (0 = auto)")
 
 
         ## Load defaults:
@@ -101,6 +105,8 @@ class GraphBase(ActionBase):
 
         self.dynamic_scaling_row.set_active(settings.get("dynamic-scaling", False))
         self.toggle_dynamic_scaling_on_press_row.set_active(settings.get("toggle-dynamic-scaling-on-press", False))
+        
+        self.max_rate_row.set_value(settings.get("max-rate", 100))
 
 
         ## Connect signals
@@ -112,8 +118,10 @@ class GraphBase(ActionBase):
 
         self.dynamic_scaling_row.connect("notify::active", self.on_dynamic_scaling_change)
         self.toggle_dynamic_scaling_on_press_row.connect("notify::active", self.on_dynamic_scaling_toggle_on_press_change)
+        
+        self.max_rate_row.connect("changed", self.on_max_rate_change)
 
-        return [self.line_color_row, self.fill_color, self.line_width_row, self.time_period_row, self.dynamic_scaling_row, self.toggle_dynamic_scaling_on_press_row]
+        return [self.line_color_row, self.fill_color, self.line_width_row, self.time_period_row, self.dynamic_scaling_row, self.toggle_dynamic_scaling_on_press_row, self.max_rate_row]
 
     def prepare_color(self, color_values: list[int]) -> Gdk.RGBA:
         if len(color_values) == 3:
@@ -168,6 +176,12 @@ class GraphBase(ActionBase):
         settings["toggle-dynamic-scaling-on-press"] = switch.get_active()
         self.set_settings(settings)
         self.show_graph()
+    
+    def on_max_rate_change(self, spin):
+        settings = self.get_settings()
+        settings["max-rate"] = spin.get_value()
+        self.set_settings(settings)
+        self.show_graph()
 
     def on_key_down(self):
         settings = self.get_settings()
@@ -220,6 +234,7 @@ class GraphCreator(Process):
         fill_color = self.conv_color_to_plt(settings.get("fill-color", [255, 255, 255, 150]))
         line_width = settings.get("line-width", 5)
         dynamic_scaling = settings.get("dynamic-scaling", False)
+        max_rate = settings.get("max-rate", 100)
 
         # Create a new figure with a transparent background
         fig = plt.figure(figsize=(6, 6))
@@ -247,8 +262,16 @@ class GraphCreator(Process):
         ax.axis('off')
 
         # Set the y-axis scaling
-        if not dynamic_scaling:
-            ax.set_ylim(0, max(values) if values else 100)
+        if dynamic_scaling:
+            max_val = max(values) if values else 1
+            ax.set_ylim(0, max(max_val, 1))
+        else:
+            # Use configured max rate or auto-detect
+            if max_rate > 0:
+                ax.set_ylim(0, max_rate)
+            else:
+                max_val = max(values) if values else 1
+                ax.set_ylim(0, max(max_val, 1))
 
         # Draw the canvas and retrieve the buffer
         canvas.draw()
