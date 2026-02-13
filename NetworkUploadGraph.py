@@ -1,10 +1,5 @@
 from plugins.dev_streamdeck_Network.GraphBase import GraphBase
 from plugins.dev_streamdeck_Network.NetworkMonitor import get_network_monitor
-from src.backend.DeckManagement.DeckController import DeckController
-from src.backend.PageManagement.Page import Page
-from src.backend.PluginManager.PluginBase import PluginBase
-
-from PIL import Image
 
 
 class NetworkUploadGraph(GraphBase):

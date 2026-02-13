@@ -22,28 +22,33 @@ class NetworkMonitor:
         
     def update(self):
         """Update network statistics."""
-        with self.lock:
-            current_stats = psutil.net_io_counters()
-            current_time = time.time()
-            
-            if self._last_stats is not None and self._last_time is not None:
-                time_delta = current_time - self._last_time
+        try:
+            with self.lock:
+                current_stats = psutil.net_io_counters()
+                current_time = time.time()
                 
-                if time_delta > 0:
-                    bytes_sent_delta = current_stats.bytes_sent - self._last_stats.bytes_sent
-                    bytes_recv_delta = current_stats.bytes_recv - self._last_stats.bytes_recv
+                if self._last_stats is not None and self._last_time is not None:
+                    time_delta = current_time - self._last_time
                     
-                    upload_rate = bytes_sent_delta / time_delta
-                    download_rate = bytes_recv_delta / time_delta
-                    
-                    self.measurements.append({
-                        'time': current_time,
-                        'upload_rate': upload_rate,
-                        'download_rate': download_rate
-                    })
-            
-            self._last_stats = current_stats
-            self._last_time = current_time
+                    if time_delta > 0:
+                        bytes_sent_delta = current_stats.bytes_sent - self._last_stats.bytes_sent
+                        bytes_recv_delta = current_stats.bytes_recv - self._last_stats.bytes_recv
+                        
+                        upload_rate = bytes_sent_delta / time_delta
+                        download_rate = bytes_recv_delta / time_delta
+                        
+                        self.measurements.append({
+                            'time': current_time,
+                            'upload_rate': upload_rate,
+                            'download_rate': download_rate
+                        })
+                
+                self._last_stats = current_stats
+                self._last_time = current_time
+        except Exception as e:
+            # Log error but don't crash - return to allow graceful degradation
+            print(f"NetworkMonitor update error: {e}")
+            pass
     
     def get_upload_rate(self) -> float:
         """Get average upload rate in bytes per second."""

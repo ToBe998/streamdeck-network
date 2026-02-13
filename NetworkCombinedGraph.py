@@ -1,8 +1,5 @@
-from plugins.dev_streamdeck_Network.GraphBase import GraphBase
 from plugins.dev_streamdeck_Network.NetworkMonitor import get_network_monitor
-from src.backend.DeckManagement.DeckController import DeckController
-from src.backend.PageManagement.Page import Page
-from src.backend.PluginManager.PluginBase import PluginBase
+from src.backend.PluginManager.ActionBase import ActionBase
 
 from PIL import Image
 import matplotlib.pyplot as plt
@@ -18,7 +15,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk, Adw, Gdk
 
 
-class NetworkCombinedGraph(GraphBase):
+class NetworkCombinedGraph(ActionBase):
     CONTROLS_KEY_IMAGE = True
     
     def __init__(self, *args, **kwargs):
@@ -243,93 +240,96 @@ class NetworkCombinedGraph(GraphBase):
 
     def show_combined_graph(self):
         image = self.get_combined_graph()
-        if image is None:
-            return
-        self.set_media(image=image)
+        if image is not None:
+            self.set_media(image=image)
 
     def get_combined_graph(self) -> Image:
-        settings = self.get_settings()
-        time_period = settings.get("time-period", 15)
-        self.set_values_length(time_period)
-        
-        upload_color = self.conv_color_to_plt(settings.get("upload-color", [100, 200, 255, 255]))
-        download_color = self.conv_color_to_plt(settings.get("download-color", [100, 255, 100, 255]))
-        upload_fill = self.conv_color_to_plt(settings.get("upload-fill-color", [100, 200, 255, 100]))
-        download_fill = self.conv_color_to_plt(settings.get("download-fill-color", [100, 255, 100, 100]))
-        line_width = settings.get("line-width", 3)
-        dynamic_scaling = settings.get("dynamic-scaling", False)
-        max_upload = settings.get("max-upload", 100)
-        max_download = settings.get("max-download", 100)
-        
-        # Create a new figure with a transparent background
-        fig = plt.figure(figsize=(6, 6))
-        fig.patch.set_alpha(0)
-        fig.patch.set_facecolor('none')
-        
-        canvas = FigureCanvas(fig)
-        
-        # Plot the data
-        ax = plt.Axes(fig, [0., 0., 1., 1.])
-        ax.set_axis_off()
-        fig.add_axes(ax)
-        
-        # Plot both lines
-        ax.plot(self.upload_values, color=upload_color, linewidth=line_width, alpha=0.9)
-        ax.plot(self.download_values, color=download_color, linewidth=line_width, alpha=0.9)
-        
-        # Fill areas with transparency
-        ax.fill_between(range(len(self.upload_values)), self.upload_values, 
-                        color=upload_fill[:3], alpha=upload_fill[3])
-        ax.fill_between(range(len(self.download_values)), self.download_values, 
-                        color=download_fill[:3], alpha=download_fill[3])
-        
-        # Hide spines
-        for spine in ax.spines.values():
-            spine.set_visible(False)
-        
-        ax.margins(0)
-        ax.axis('off')
-        
-        # Set Y-axis scaling
-        if dynamic_scaling:
-            max_val = max(
-                max(self.upload_values) if self.upload_values else 1, 
-                max(self.download_values) if self.download_values else 1
-            )
-            ax.set_ylim(0, max(max_val, 1))
-        else:
-            # Use configured max rates
-            if max_upload > 0 and max_download > 0:
-                # Both are set - use the larger value to accommodate both graphs
-                y_max = max(max_upload, max_download)
-                ax.set_ylim(0, y_max)
-            elif max_upload > 0:
-                # Only upload is set
-                ax.set_ylim(0, max_upload)
-            elif max_download > 0:
-                # Only download is set
-                ax.set_ylim(0, max_download)
-            else:
-                # Both are 0 - auto-detect from data
+        """Generate combined upload/download graph."""
+        try:
+            settings = self.get_settings()
+            time_period = settings.get("time-period", 15)
+            self.set_values_length(time_period)
+            
+            upload_color = self.conv_color_to_plt(settings.get("upload-color", [100, 200, 255, 255]))
+            download_color = self.conv_color_to_plt(settings.get("download-color", [100, 255, 100, 255]))
+            upload_fill = self.conv_color_to_plt(settings.get("upload-fill-color", [100, 200, 255, 100]))
+            download_fill = self.conv_color_to_plt(settings.get("download-fill-color", [100, 255, 100, 100]))
+            line_width = settings.get("line-width", 3)
+            dynamic_scaling = settings.get("dynamic-scaling", False)
+            max_upload = settings.get("max-upload", 100)
+            max_download = settings.get("max-download", 100)
+            
+            # Create a new figure with a transparent background
+            fig = plt.figure(figsize=(6, 6))
+            fig.patch.set_alpha(0)
+            fig.patch.set_facecolor('none')
+            
+            canvas = FigureCanvas(fig)
+            
+            # Plot the data
+            ax = plt.Axes(fig, [0., 0., 1., 1.])
+            ax.set_axis_off()
+            fig.add_axes(ax)
+            
+            # Plot both lines
+            ax.plot(self.upload_values, color=upload_color, linewidth=line_width, alpha=0.9)
+            ax.plot(self.download_values, color=download_color, linewidth=line_width, alpha=0.9)
+            
+            # Fill areas with transparency
+            ax.fill_between(range(len(self.upload_values)), self.upload_values, 
+                            color=upload_fill[:3], alpha=upload_fill[3])
+            ax.fill_between(range(len(self.download_values)), self.download_values, 
+                            color=download_fill[:3], alpha=download_fill[3])
+            
+            # Hide spines
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+            
+            ax.margins(0)
+            ax.axis('off')
+            
+            # Set Y-axis scaling
+            if dynamic_scaling:
                 max_val = max(
-                    max(self.upload_values) if self.upload_values else 1,
+                    max(self.upload_values) if self.upload_values else 1, 
                     max(self.download_values) if self.download_values else 1
                 )
                 ax.set_ylim(0, max(max_val, 1))
+            else:
+                # Use configured max rates
+                if max_upload > 0 and max_download > 0:
+                    # Both are set - use the larger value to accommodate both graphs
+                    y_max = max(max_upload, max_download)
+                    ax.set_ylim(0, y_max)
+                elif max_upload > 0:
+                    # Only upload is set
+                    ax.set_ylim(0, max_upload)
+                elif max_download > 0:
+                    # Only download is set
+                    ax.set_ylim(0, max_download)
+                else:
+                    # Both are 0 - auto-detect from data
+                    max_val = max(
+                        max(self.upload_values) if self.upload_values else 1,
+                        max(self.download_values) if self.download_values else 1
+                    )
+                    ax.set_ylim(0, max(max_val, 1))
+            
+            # Draw and convert to image
+            canvas.draw()
+            buf = io.BytesIO()
+            canvas.print_png(buf)
+            buf.seek(0)
+            img = Image.open(buf)
+            
+            plt.close()
+            
+            return img
         
-        # Draw and convert to image
-        canvas.draw()
-        buf = io.BytesIO()
-        canvas.print_png(buf)
-        buf.seek(0)
-        img = Image.open(buf)
-        
-        plt.close()
-        
-        return img
-    
-    def on_removed_from_cache(self) -> None:
-        self.task_queue.put((None, None))
+        except Exception as e:
+            print(f"Error generating combined graph: {e}")
+            # Return None on error
+            return None
     
     def conv_color_to_plt(self, color: list[int]) -> list[float]:
         return [c / 255 for c in color]

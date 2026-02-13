@@ -1,8 +1,5 @@
 from threading import Thread
 from src.backend.PluginManager.ActionBase import ActionBase
-from src.backend.DeckManagement.DeckController import DeckController
-from src.backend.PageManagement.Page import Page
-from src.backend.PluginManager.PluginBase import PluginBase
 
 import matplotlib.pyplot as plt
 import matplotlib
@@ -230,61 +227,67 @@ class GraphCreator(Process):
         print("GraphCreator stopped")
 
     def generate_graph(self, settings: dict, values: list[float]):
-        line_color = self.conv_color_to_plt(settings.get("line-color", [255, 255, 255, 255]))
-        fill_color = self.conv_color_to_plt(settings.get("fill-color", [255, 255, 255, 150]))
-        line_width = settings.get("line-width", 5)
-        dynamic_scaling = settings.get("dynamic-scaling", False)
-        max_rate = settings.get("max-rate", 100)
+        try:
+            line_color = self.conv_color_to_plt(settings.get("line-color", [255, 255, 255, 255]))
+            fill_color = self.conv_color_to_plt(settings.get("fill-color", [255, 255, 255, 150]))
+            line_width = settings.get("line-width", 5)
+            dynamic_scaling = settings.get("dynamic-scaling", False)
+            max_rate = settings.get("max-rate", 100)
 
-        # Create a new figure with a transparent background
-        fig = plt.figure(figsize=(6, 6))
-        fig.patch.set_alpha(0)
-        fig.patch.set_facecolor('none')
+            # Create a new figure with a transparent background
+            fig = plt.figure(figsize=(6, 6))
+            fig.patch.set_alpha(0)
+            fig.patch.set_facecolor('none')
 
-        # Set the FigureCanvas to the backend
-        canvas = FigureCanvas(fig)
+            # Set the FigureCanvas to the backend
+            canvas = FigureCanvas(fig)
 
-        # Plot the data with a transparent background
-        ax = plt.Axes(fig, [0., 0., 1., 1.])
-        ax.set_axis_off()
-        fig.add_axes(ax)
+            # Plot the data with a transparent background
+            ax = plt.Axes(fig, [0., 0., 1., 1.])
+            ax.set_axis_off()
+            fig.add_axes(ax)
 
-        ax.plot(values, color=line_color, linewidth=line_width)
+            ax.plot(values, color=line_color, linewidth=line_width)
 
-        ax.fill_between(range(len(values)), values, color=fill_color[:3], alpha=fill_color[3])
+            ax.fill_between(range(len(values)), values, color=fill_color[:3], alpha=fill_color[3])
 
-        # Hide the spines
-        for spine in ax.spines.values():
-            spine.set_visible(False)
+            # Hide the spines
+            for spine in ax.spines.values():
+                spine.set_visible(False)
 
-        # Turn off the axis and set margins to zero
-        ax.margins(0)
-        ax.axis('off')
+            # Turn off the axis and set margins to zero
+            ax.margins(0)
+            ax.axis('off')
 
-        # Set the y-axis scaling
-        if dynamic_scaling:
-            max_val = max(values) if values else 1
-            ax.set_ylim(0, max(max_val, 1))
-        else:
-            # Use configured max rate or auto-detect
-            if max_rate > 0:
-                ax.set_ylim(0, max_rate)
-            else:
+            # Set the y-axis scaling
+            if dynamic_scaling:
                 max_val = max(values) if values else 1
                 ax.set_ylim(0, max(max_val, 1))
+            else:
+                # Use configured max rate or auto-detect
+                if max_rate > 0:
+                    ax.set_ylim(0, max_rate)
+                else:
+                    max_val = max(values) if values else 1
+                    ax.set_ylim(0, max(max_val, 1))
 
-        # Draw the canvas and retrieve the buffer
-        canvas.draw()
-        buf = io.BytesIO()
-        canvas.print_png(buf)
+            # Draw the canvas and retrieve the buffer
+            canvas.draw()
+            buf = io.BytesIO()
+            canvas.print_png(buf)
 
-        # Convert buffer to a Pillow Image
-        buf.seek(0)
-        img = Image.open(buf)
+            # Convert buffer to a Pillow Image
+            buf.seek(0)
+            img = Image.open(buf)
 
-        plt.close()  # Close the plot to free resources
+            plt.close()  # Close the plot to free resources
 
-        return img
+            return img
+        
+        except Exception as e:
+            print(f"Error generating graph: {e}")
+            # Return None on error
+            return None
 
     def conv_color_to_plt(self, color: list[int]) -> list[float]:
         float_color: list[float] = []
