@@ -65,5 +65,7 @@ class NetworkUpload(ActionBase):
         arrow = "↑ " if show_arrow else ""
         text = f"{arrow}{formatted_rate}"
         
-        # Use center label - user controls position via three-dot menu in StreamController
+        # Set all label positions - user controls which ones to display via StreamController UI
+        self.set_top_label(text=text, font_size=font_size)
         self.set_center_label(text=text, font_size=font_size)
+        self.set_bottom_label(text=text, font_size=font_size)

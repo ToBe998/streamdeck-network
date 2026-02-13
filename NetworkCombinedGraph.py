@@ -69,11 +69,11 @@ class NetworkCombinedGraph(GraphBase):
         self.toggle_dynamic_scaling_on_press_row = Adw.SwitchRow(title="Toggle Dynamic Y-axis Scaling on Press:")
         
         # Max rate options
-        self.max_upload_row = Adw.SpinRow.new_with_range(1, 10000, 1)
+        self.max_upload_row = Adw.SpinRow.new_with_range(0, 10000, 1)
         self.max_upload_row.set_title("Max Upload Rate (Mbps):")
         self.max_upload_row.set_subtitle("Maximum Y-axis value for upload (0 = auto)")
         
-        self.max_download_row = Adw.SpinRow.new_with_range(1, 10000, 1)
+        self.max_download_row = Adw.SpinRow.new_with_range(0, 10000, 1)
         self.max_download_row.set_title("Max Download Rate (Mbps):")
         self.max_download_row.set_subtitle("Maximum Y-axis value for download (0 = auto)")
         
@@ -298,15 +298,23 @@ class NetworkCombinedGraph(GraphBase):
             )
             ax.set_ylim(0, max(max_val, 1))
         else:
-            # Use configured max rates or auto-detect
-            max_val = max(
-                max(self.upload_values) if self.upload_values else 1,
-                max(self.download_values) if self.download_values else 1
-            )
-            if max_upload > 0 or max_download > 0:
-                y_max = max(max_upload, max_download) if max_upload > 0 and max_download > 0 else (max_upload if max_upload > 0 else max_download)
+            # Use configured max rates
+            if max_upload > 0 and max_download > 0:
+                # Both are set - use the larger value to accommodate both graphs
+                y_max = max(max_upload, max_download)
                 ax.set_ylim(0, y_max)
+            elif max_upload > 0:
+                # Only upload is set
+                ax.set_ylim(0, max_upload)
+            elif max_download > 0:
+                # Only download is set
+                ax.set_ylim(0, max_download)
             else:
+                # Both are 0 - auto-detect from data
+                max_val = max(
+                    max(self.upload_values) if self.upload_values else 1,
+                    max(self.download_values) if self.download_values else 1
+                )
                 ax.set_ylim(0, max(max_val, 1))
         
         # Draw and convert to image
