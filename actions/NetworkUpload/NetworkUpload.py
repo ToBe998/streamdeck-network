@@ -52,10 +52,9 @@ class NetworkUpload(ActionBase):
         show_arrow = settings.get("show_arrow", True)
         
         upload_rate = self.network_monitor.get_upload_rate()
-        value, unit = self.network_monitor.format_rate_parts(upload_rate)
+        formatted_rate = self.network_monitor.format_rate(upload_rate)
         
         arrow = "↑ " if show_arrow else ""
         
-        # Display value and unit
-        self.set_top_label(text=f"{arrow}{value}", font_size=20)
-        self.set_bottom_label(text=unit, font_size=12, color=[180, 180, 180])
+        # Display rate as single centered label
+        self.set_center_label(text=f"{arrow}{formatted_rate}", font_size=16)

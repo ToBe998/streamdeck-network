@@ -66,7 +66,11 @@ class GraphBase(ActionBase):
         image = self.get_graph()
         if image is None:
             return
-        self.set_media(image=image)
+        # Clear any labels before setting background image
+        self.set_center_label(text="")
+        self.set_top_label(text="")
+        self.set_bottom_label(text="")
+        self.set_media(image=image, size=1.0)
 
     def get_custom_config_area(self):
         return None
