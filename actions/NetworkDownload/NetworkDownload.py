@@ -36,21 +36,42 @@ class NetworkDownload(ActionBase):
         self.font_size_row.set_title("Font Size")
         self.font_size_row.set_subtitle("Size of the text displayed")
         
+        self.label_position_model = Gtk.StringList()
+        self.label_position_model.append("Top")
+        self.label_position_model.append("Center")
+        self.label_position_model.append("Bottom")
+        
+        self.label_position_row = Adw.ComboRow(
+            model=self.label_position_model,
+            title="Label Position",
+            subtitle="Where to display the text"
+        )
+        
         # Load settings
         settings = self.get_settings()
         self.show_arrow_switch.set_active(settings.get("show_arrow", True))
         self.font_size_row.set_value(settings.get("font_size", 16))
         
+        position = settings.get("label_position", "bottom")
+        position_index = {"top": 0, "center": 1, "bottom": 2}.get(position, 2)
+        self.label_position_row.set_selected(position_index)
+        
         # Connect signals
         self.show_arrow_switch.connect("notify::active", self.on_setting_changed)
         self.font_size_row.connect("changed", self.on_setting_changed)
+        self.label_position_row.connect("notify::selected", self.on_setting_changed)
         
-        return [self.show_arrow_switch, self.font_size_row]
+        return [self.show_arrow_switch, self.font_size_row, self.label_position_row]
     
     def on_setting_changed(self, *args):
         settings = self.get_settings()
         settings["show_arrow"] = self.show_arrow_switch.get_active()
         settings["font_size"] = int(self.font_size_row.get_value())
+        
+        position_index = self.label_position_row.get_selected()
+        position_map = ["top", "center", "bottom"]
+        settings["label_position"] = position_map[position_index]
+        
         self.set_settings(settings)
         self.update()
 
@@ -58,11 +79,18 @@ class NetworkDownload(ActionBase):
         settings = self.get_settings()
         show_arrow = settings.get("show_arrow", True)
         font_size = settings.get("font_size", 16)
+        position = settings.get("label_position", "bottom")
         
         download_rate = self.network_monitor.get_download_rate()
         formatted_rate = self.network_monitor.format_rate(download_rate)
         
         arrow = "↓ " if show_arrow else ""
+        text = f"{arrow}{formatted_rate}"
         
-        # Display rate - use set_label which works with three-dot positioning
-        self.set_center_label(text=f"{arrow}{formatted_rate}", font_size=font_size)
+        # Display rate at configured position
+        if position == "top":
+            self.set_top_label(text=text, font_size=font_size)
+        elif position == "center":
+            self.set_center_label(text=text, font_size=font_size)
+        else:  # bottom
+            self.set_bottom_label(text=text, font_size=font_size)
