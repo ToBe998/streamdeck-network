@@ -1,0 +1,35 @@
+{
+    "id": "dev_streamdeck_Network",
+    "name": "Network",
+    "version": "1.0.0",
+    "description": "Monitor network upload/download speeds and connection status",
+    "author": "StreamDeck Network Plugin",
+    "url": "https://github.com/StreamController/NetworkPlugin",
+    "actions": [
+        {
+            "id": "dev_streamdeck_Network::NetworkUpload",
+            "name": "Network Upload",
+            "description": "Display current upload rate (avg over 5s)"
+        },
+        {
+            "id": "dev_streamdeck_Network::NetworkDownload",
+            "name": "Network Download",
+            "description": "Display current download rate (avg over 5s)"
+        },
+        {
+            "id": "dev_streamdeck_Network::ConnectionStatus",
+            "name": "Connection Status",
+            "description": "Display network connection status"
+        },
+        {
+            "id": "dev_streamdeck_Network::NetworkUploadGraph",
+            "name": "Network Upload Graph",
+            "description": "Display upload rate as a graph"
+        },
+        {
+            "id": "dev_streamdeck_Network::NetworkDownloadGraph",
+            "name": "Network Download Graph",
+            "description": "Display download rate as a graph"
+        }
+    ]
+}
