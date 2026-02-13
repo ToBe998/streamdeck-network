@@ -32,29 +32,37 @@ class NetworkUpload(ActionBase):
             subtitle="Display upload arrow (↑) before rate"
         )
         
+        self.font_size_row = Adw.SpinRow.new_with_range(8, 48, 1)
+        self.font_size_row.set_title("Font Size")
+        self.font_size_row.set_subtitle("Size of the text displayed")
+        
         # Load settings
         settings = self.get_settings()
         self.show_arrow_switch.set_active(settings.get("show_arrow", True))
+        self.font_size_row.set_value(settings.get("font_size", 16))
         
         # Connect signals
         self.show_arrow_switch.connect("notify::active", self.on_setting_changed)
+        self.font_size_row.connect("changed", self.on_setting_changed)
         
-        return [self.show_arrow_switch]
+        return [self.show_arrow_switch, self.font_size_row]
     
     def on_setting_changed(self, *args):
         settings = self.get_settings()
         settings["show_arrow"] = self.show_arrow_switch.get_active()
+        settings["font_size"] = int(self.font_size_row.get_value())
         self.set_settings(settings)
         self.update()
 
     def update(self):
         settings = self.get_settings()
         show_arrow = settings.get("show_arrow", True)
+        font_size = settings.get("font_size", 16)
         
         upload_rate = self.network_monitor.get_upload_rate()
         formatted_rate = self.network_monitor.format_rate(upload_rate)
         
         arrow = "↑ " if show_arrow else ""
         
-        # Display rate as single centered label
-        self.set_center_label(text=f"{arrow}{formatted_rate}", font_size=16)
+        # Display rate - use set_label which works with three-dot positioning
+        self.set_center_label(text=f"{arrow}{formatted_rate}", font_size=font_size)
