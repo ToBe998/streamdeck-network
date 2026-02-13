@@ -19,6 +19,8 @@ from gi.repository import Gtk, Adw, Gdk
 
 
 class NetworkCombinedGraph(GraphBase):
+    CONTROLS_KEY_IMAGE = True
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.has_configuration = True
