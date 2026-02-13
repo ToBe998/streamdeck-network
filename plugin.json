@@ -30,6 +30,11 @@
             "id": "dev_streamdeck_Network::NetworkDownloadGraph",
             "name": "Network Download Graph",
             "description": "Display download rate as a graph"
+        },
+        {
+            "id": "dev_streamdeck_Network::NetworkCombinedGraph",
+            "name": "Network Combined Graph",
+            "description": "Display both upload and download rates in a single graph"
         }
     ]
 }

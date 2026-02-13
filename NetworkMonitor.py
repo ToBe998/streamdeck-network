@@ -96,6 +96,21 @@ class NetworkMonitor:
             return f"{rate_bits / 1_000_000:.1f} Mb/s"
         else:
             return f"{rate_bits / 1_000_000_000:.1f} Gb/s"
+    
+    @staticmethod
+    def format_rate_parts(rate_bytes_per_sec: float) -> tuple[str, str]:
+        """Format rate as separate value and unit parts."""
+        # Convert to bits per second
+        rate_bits = rate_bytes_per_sec * 8
+        
+        if rate_bits < 1000:
+            return f"{rate_bits:.0f}", "b/s"
+        elif rate_bits < 1_000_000:
+            return f"{rate_bits / 1000:.1f}", "Kb/s"
+        elif rate_bits < 1_000_000_000:
+            return f"{rate_bits / 1_000_000:.1f}", "Mb/s"
+        else:
+            return f"{rate_bits / 1_000_000_000:.1f}", "Gb/s"
 
 
 # Global network monitor instance shared across actions

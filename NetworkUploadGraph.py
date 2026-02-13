@@ -12,8 +12,13 @@ class NetworkUploadGraph(GraphBase):
         super().__init__(*args, **kwargs)
         self.has_configuration = True
         self.network_monitor = get_network_monitor()
+        # Initialize with zeros
+        settings = self.get_settings()
+        time_period = settings.get("time-period", 15)
+        self.values = [0.0] * time_period
 
     def on_ready(self):
+        # Initialize the graph display
         self.show_graph()
 
     def on_tick(self):

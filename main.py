@@ -10,6 +10,7 @@ from .actions.NetworkDownload.NetworkDownload import NetworkDownload
 from .actions.NetworkConnectionStatus.NetworkConnectionStatus import NetworkConnectionStatus
 from .NetworkUploadGraph import NetworkUploadGraph
 from .NetworkDownloadGraph import NetworkDownloadGraph
+from .NetworkCombinedGraph import NetworkCombinedGraph
 
 import sys
 import os
@@ -91,6 +92,20 @@ class NetworkPlugin(PluginBase):
             }
         )
         self.add_action_holder(self.download_graph_holder)
+
+        # Combined graph action
+        self.combined_graph_holder = ActionHolder(
+            plugin_base=self,
+            action_base=NetworkCombinedGraph,
+            action_id_suffix="NetworkCombinedGraph",
+            action_name="Network Combined Graph",
+            action_support={
+                Input.Key: ActionInputSupport.SUPPORTED,
+                Input.Dial: ActionInputSupport.SUPPORTED,
+                Input.Touchscreen: ActionInputSupport.UNSUPPORTED
+            }
+        )
+        self.add_action_holder(self.combined_graph_holder)
 
         # Register plugin
         self.register(
